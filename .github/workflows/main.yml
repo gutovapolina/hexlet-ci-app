@@ -36,11 +36,14 @@ jobs:
         with:
           install: true
       - run: mise run setup
-      - parallel:
-          - name: Lint
-            run: mise run lint
-          - name: Test
-            run: mise run test
+      - name: Test
+        id: tests
+        run: mise run test
+        background: true
+      - name: Lint
+        run: mise run lint
+      - name: Wait for tests
+        wait: tests
 
   verify:
     name: CI result
