@@ -7,7 +7,31 @@ on:
     branches: [main]
   workflow_dispatch:
 
+env:
+  CHECK_LABEL: training
+
 jobs:
+  inspect:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Show workflow values
+        run: |
+          printf '%s\n' "$CHECK_LABEL"
+          printf '%s\n' "$GITHUB_WORKFLOW"
+      - name: Show step value
+        env:
+          CHECK_LABEL: local-step
+        run: printf '%s\n' "$CHECK_LABEL"
+      - name: Show workflow value again
+        run: printf '%s\n' "$CHECK_LABEL"
+      - name: Manual run information
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: echo "This step was requested manually"
+      - name: Show run information
+        env:
+          LABEL: ${{ vars.CI_LABEL || 'training' }}
+        run: printf '%s\n' "$LABEL"
+
   lint:
     runs-on: ubuntu-26.04
     steps:
@@ -27,6 +51,9 @@ jobs:
           install: true
       - run: mise run setup
       - run: mise run test
+      - name: Explain failure
+        if: ${{ failure() }}
+        run: echo "A check failed. Open the first failed step and inspect its log."
 
   verify:
     name: CI result
@@ -34,3 +61,4 @@ jobs:
     runs-on: ubuntu-26.04
     steps:
       - run: echo "All checks passed"
+
