@@ -47,3 +47,5 @@ This repository is created and maintained by the team and the community of Hexle
 CI traning 
 Тест запуска CI на PR
 test
+
+
